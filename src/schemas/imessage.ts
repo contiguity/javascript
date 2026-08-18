@@ -30,6 +30,7 @@ export const imessageReactSchema = z
         from: z.string(),
         tapback: z.enum(["love", "like", "dislike", "laugh", "emphasize", "question"]),
         message: z.string(),
+        allow_from_me: z.boolean().nullable().optional(),
     })
     .loose();
 
