@@ -52,4 +52,5 @@ export type { WhatsappSendParams, WhatsappTypingParams, WhatsappReactParams } fr
 export type {
   ConversationGetParams,
   ConversationHistoryParams,
+  ConversationCancelResponse,
 } from "./schemas/conversations.js";

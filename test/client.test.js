@@ -12,6 +12,7 @@ describe("Contiguity client", () => {
 		expect(c.lease).toBeDefined()
 		expect(c.imessage).toBeDefined()
 		expect(c.whatsapp).toBeDefined()
+		expect(c.conversations).toBeDefined()
 		// expect(c.voice).toBeDefined() // voice resource commented out
 		expect(c.webhook).toBeDefined()
 	})

@@ -7,6 +7,7 @@ import { EntitlementsResource } from "./resources/entitlements.js";
 import { AgreementsResource } from "./resources/agreements.js";
 import { ImessageResource } from "./resources/imessage.js";
 import { WhatsappResource } from "./resources/whatsapp.js";
+import { ConversationsResource } from "./resources/conversations.js";
 // import { VoiceResource } from "./resources/voice.js";
 import { WebhookResource } from "./resources/webhook.js";
 import type { RequestConfig } from "./utils/request.js";
@@ -25,6 +26,7 @@ export class Contiguity {
     readonly agreements: AgreementsResource;
     readonly imessage: ImessageResource;
     readonly whatsapp: WhatsappResource;
+    readonly conversations: ConversationsResource;
     // readonly voice: VoiceResource;
     readonly webhook: WebhookResource;
 
@@ -53,6 +55,7 @@ export class Contiguity {
         this.agreements = new AgreementsResource(this.entitlements);
         this.imessage = new ImessageResource(request_config);
         this.whatsapp = new WhatsappResource(request_config);
+        this.conversations = new ConversationsResource({ ...request_config, base: "conversations" });
         // this.voice = new VoiceResource({ ...request_config, base: "voice" });
         this.webhook = new WebhookResource();
     }

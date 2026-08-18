@@ -292,4 +292,20 @@ describe("SDK regressions", function sdkRegressions() {
 			"https://api.contiguity.com/conversations/history/imessage/%2B13059478667/%2B13059478668/20"
 		)
 	})
+
+	test("cancel tombs a queued send", async function cancelSend() {
+		const fetch_mock = vi.fn(async function fetchCancel() {
+			return apiResponse({ cancelled: true, msg_id: "text_abc" })
+		})
+		vi.stubGlobal("fetch", fetch_mock)
+
+		const cancelled = await new Contiguity("contiguity_sk_test").conversations.cancel("text_abc")
+
+		expect(cancelled.cancelled).toBe(true)
+		expect(cancelled.msg_id).toBe("text_abc")
+		expect(fetch_mock.mock.calls[0][0]).toBe(
+			"https://api.contiguity.com/conversations/cancel/text_abc"
+		)
+		expect(fetch_mock.mock.calls[0][1].method).toBe("POST")
+	})
 })

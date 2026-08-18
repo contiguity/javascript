@@ -19,3 +19,7 @@ export const conversationHistorySchema = z
 
 export type ConversationGetParams = z.input<typeof conversationGetSchema>;
 export type ConversationHistoryParams = z.input<typeof conversationHistorySchema>;
+export type ConversationCancelResponse = {
+    cancelled: boolean;
+    msg_id: string;
+};
