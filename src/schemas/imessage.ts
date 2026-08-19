@@ -28,14 +28,6 @@ export const imessageSendSchema = z
                 "fireworks",
                 "celebration",
                 "shooting_star",
-                "big",
-                "small",
-                "shake",
-                "nod",
-                "explode",
-                "ripple",
-                "bloom",
-                "jitter",
             ])
             .nullable()
             .optional(),
