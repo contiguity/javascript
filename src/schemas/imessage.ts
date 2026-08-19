@@ -13,6 +13,32 @@ export const imessageSendSchema = z
             .optional(),
         attachments: z.array(z.string()).optional(),
         fast_track: z.boolean().optional(),
+        effect: z
+            .enum([
+                "slam",
+                "loud",
+                "gentle",
+                "invisible_ink",
+                "echo",
+                "spotlight",
+                "balloons",
+                "confetti",
+                "love",
+                "lasers",
+                "fireworks",
+                "celebration",
+                "shooting_star",
+                "big",
+                "small",
+                "shake",
+                "nod",
+                "explode",
+                "ripple",
+                "bloom",
+                "jitter",
+            ])
+            .nullable()
+            .optional(),
     })
     .loose();
 
