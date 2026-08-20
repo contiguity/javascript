@@ -59,7 +59,12 @@ export interface TextDeliveryData {
 export interface OtpReverseVerifiedData {
     otp_id: string;
     number: string;
+    to: string;
+    service: "sms" | "imessage";
+    factor: string;
     status: "verified";
+    expires_at: string;
+    verified_at: string | null;
 }
 
 /** Minimal data for reply() - has to/from. Used by text, imessage, whatsapp. */

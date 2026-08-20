@@ -8,8 +8,7 @@ export const otpResendSchema = z.object({ otp_id: z.string() }).loose();
 export const otpReverseServiceSchema = z.enum(["sms", "imessage"]);
 export const otpReverseInitiateSchema = z
     .object({
-        number: z.string(),
-        factor: z.string().max(16).optional(),
+        number: z.string().nullable().optional(),
         to: z.string().optional(),
         service: otpReverseServiceSchema.optional(),
         language: z.string().optional(),
@@ -27,7 +26,7 @@ export type OtpReverseInitiateParams = z.infer<typeof otpReverseInitiateSchema>;
 
 export interface OtpReverseInitiateResponse {
     otp_id: string;
-    number: string;
+    number: string | null;
     factor: string;
     to: string;
     service: OtpReverseService;
@@ -42,6 +41,7 @@ export interface OtpReverseInitiateResponse {
 export interface OtpReverseVerifyResponse {
     otp_id: string;
     status: "pending" | "verified" | "cancelled" | "expired";
+    number: string | null;
     expires_at: string;
 }
 

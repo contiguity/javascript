@@ -47,7 +47,7 @@ export class OtpResource {
   }
 
   readonly reverse = {
-    initiate: (params: OtpReverseInitiateParams) => {
+    initiate: (params: OtpReverseInitiateParams = {}) => {
       const parsed = otpReverseInitiateSchema.parse(params);
       return request<OtpReverseInitiateResponse>(this.config, "/reverse/initiate", {
         method: "POST",
