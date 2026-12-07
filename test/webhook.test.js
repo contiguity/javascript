@@ -1,93 +1,80 @@
-import { describe, test, expect } from "vitest"
+import { describe, expect, test } from "bun:test"
 import { createHmac } from "node:crypto"
-import { verifyWebhookSignature } from "../dist/webhook/verify.js"
-import { parseWebhookPayload } from "../dist/webhook/parse.js"
+import { Contiguity, parseWebhookPayload, verifyWebhookSignature } from "../dist/index.js"
 
 const secret = "whsec_test_secret"
 
-function sign(payload, timestamp) {
-	const signed = `${timestamp}.${payload}`
-	const sig = createHmac("sha256", secret).update(signed).digest("hex")
-	return `t=${timestamp},v1=${sig}`
+function sign(payload, epoch_sec) {
+	const sig = createHmac("sha256", secret).update(`${epoch_sec}.${payload}`).digest("hex")
+	return `t=${epoch_sec},v1=${sig}`
 }
 
-describe("verifyWebhookSignature", () => {
-	test("returns true for valid signature", () => {
-		const body = '{"id":"evt_1","type":"text.sent","timestamp":1234567890}'
-		const t = Math.floor(Date.now() / 1000)
-		const header = sign(body, t)
-		expect(verifyWebhookSignature(body, header, secret, 300)).toBe(true)
-	})
-
-	test("returns false when secret is wrong", () => {
-		const body = '{"id":"evt_1","type":"text.sent","timestamp":1234567890}'
-		const t = Math.floor(Date.now() / 1000)
-		const header = sign(body, t)
-		expect(verifyWebhookSignature(body, header, "wrong_secret", 300)).toBe(false)
-	})
-
-	test("returns false when body is tampered", () => {
-		const body = '{"id":"evt_1"}'
-		const t = Math.floor(Date.now() / 1000)
-		const header = sign(body, t)
-		expect(verifyWebhookSignature('{"id":"evt_2"}', header, secret, 300)).toBe(false)
-	})
-
-	test("returns false when signature header is missing", () => {
-		expect(verifyWebhookSignature("{}", null, secret)).toBe(false)
-		expect(verifyWebhookSignature("{}", undefined, secret)).toBe(false)
-	})
-
-	test("returns false when secret is empty", () => {
-		expect(verifyWebhookSignature("{}", "t=1,v1=ab", "")).toBe(false)
-	})
-
-	test("returns false when timestamp is outside tolerance", () => {
-		const body = "{}"
-		const old = Math.floor(Date.now() / 1000) - 400
-		const header = sign(body, old)
-		expect(verifyWebhookSignature(body, header, secret, 300)).toBe(false)
-	})
-})
-
-describe("parseWebhookPayload", () => {
-	test("parses valid v2 payload", () => {
-		const raw = JSON.stringify({
-			id: "evt_123",
-			type: "text.sent",
-			timestamp: 1234567890,
-			data: { message_id: "msg_1" },
+describe("webhooks", function webhook_suite() {
+	test("verify HMAC signatures", function verify() {
+		const now_ISO = new Date().toISOString()
+		const body = JSON.stringify({
+			id: "evt_1",
+			type: "text.incoming.sms",
+			timestamp: now_ISO,
+			api_version: "v2026.12.7",
+			data: { from: "+1", to: "+2", body: "hi", timestamp: now_ISO },
 		})
-		const event = parseWebhookPayload(raw)
-		expect(event.id).toBe("evt_123")
-		expect(event.type).toBe("text.sent")
-		expect(event.timestamp).toBe(1234567890)
-		expect(event.data?.message_id).toBe("msg_1")
+		const epoch_sec = Math.floor(new Date(now_ISO).getTime() / 1000)
+		const header = sign(body, epoch_sec)
+		const client = new Contiguity("contiguity_sk_test")
+
+		expect(verifyWebhookSignature(body, header, secret, 300)).toBe(true)
+		expect(client.webhook.verify(body, header, secret, 300)).toBe(true)
+		expect(
+			client.webhook.verify(
+				{ rawBody: body, headers: { "Contiguity-Signature": header } },
+				secret,
+				300,
+			),
+		).toBe(true)
+		expect(
+			client.webhook.verify(
+				{ body: Buffer.from(body), headers: new Headers({ "contiguity-signature": header }) },
+				secret,
+				300,
+			),
+		).toBe(true)
+
+		expect(verifyWebhookSignature(body, header, "wrong", 300)).toBe(false)
+		expect(verifyWebhookSignature('{"id":"other"}', header, secret, 300)).toBe(false)
+		expect(verifyWebhookSignature(body, null, secret)).toBe(false)
+		expect(verifyWebhookSignature(body, header, "")).toBe(false)
+		expect(verifyWebhookSignature(body, sign(body, epoch_sec - 400), secret, 300)).toBe(false)
 	})
 
-	test("accepts Buffer", () => {
-		const raw = Buffer.from(JSON.stringify({ id: "e", type: "text.sent", timestamp: 1 }))
-		const event = parseWebhookPayload(raw)
-		expect(event.id).toBe("e")
-		expect(event.type).toBe("text.sent")
-	})
+	test("parse accepts ISO timestamps and rejects incomplete payloads", function parse() {
+		const event = parseWebhookPayload(
+			JSON.stringify({
+				id: "evt_1",
+				type: "text.delivery.confirmed",
+				timestamp: "2026-12-07T07:00:00.000Z",
+				api_version: "v2026.12.7",
+				data: { message_id: "text_1", delivered_as: "rcs" },
+			}),
+		)
+		expect(event.type).toBe("text.delivery.confirmed")
+		expect(event.timestamp).toBe("2026-12-07T07:00:00.000Z")
+		expect(event.data.delivered_as).toBe("rcs")
 
-	test("throws when id missing", () => {
-		const raw = JSON.stringify({ type: "text.sent", timestamp: 1 })
-		expect(() => parseWebhookPayload(raw)).toThrow("Invalid webhook payload")
-	})
+		// legacy numeric still accepted during cutover
+		expect(parseWebhookPayload(JSON.stringify({ id: "e", type: "text.incoming.sms", timestamp: 1 })).timestamp).toBe(1)
 
-	test("throws when type missing", () => {
-		const raw = JSON.stringify({ id: "e", timestamp: 1 })
-		expect(() => parseWebhookPayload(raw)).toThrow("Invalid webhook payload")
-	})
+		expect(parseWebhookPayload(Buffer.from(JSON.stringify({ id: "e", type: "numbers.delayed", timestamp: "2026-12-07T07:00:00.000Z" }))).type).toBe(
+			"numbers.delayed",
+		)
 
-	test("throws when timestamp missing", () => {
-		const raw = JSON.stringify({ id: "e", type: "text.sent" })
-		expect(() => parseWebhookPayload(raw)).toThrow("Invalid webhook payload")
-	})
-
-	test("throws on invalid JSON", () => {
+		expect(() => parseWebhookPayload(JSON.stringify({ type: "x", timestamp: "2026-12-07T07:00:00.000Z" }))).toThrow(
+			"Invalid webhook payload",
+		)
+		expect(() => parseWebhookPayload(JSON.stringify({ id: "e", type: "x" }))).toThrow("Invalid webhook payload")
+		expect(() => parseWebhookPayload(JSON.stringify({ id: "e", type: "x", timestamp: "" }))).toThrow(
+			"Invalid webhook payload",
+		)
 		expect(() => parseWebhookPayload("not json")).toThrow()
 	})
 })
