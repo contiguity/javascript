@@ -51,6 +51,7 @@ import type {
 	OtpReverseVerifyResponse,
 	OtpSendParams,
 	OtpVerifyParams,
+	OtpVerifyResponse,
 	TextHistoryResponse,
 	TextReactParams,
 	TextSendParams,
@@ -292,7 +293,7 @@ export class Contiguity {
 			/** @deprecated Use send() instead. */
 			new: send_OTP,
 			verify(params: OtpVerifyParams) {
-				return request<{ verified: boolean }>(req_config, "/otp/verify", { method: "POST", body: params })
+				return request<OtpVerifyResponse>(req_config, "/otp/verify", { method: "POST", body: params })
 			},
 			resend(params: OtpResendParams) {
 				return request<{ resent: boolean }>(req_config, "/otp/resend", { method: "POST", body: params })

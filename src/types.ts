@@ -400,10 +400,13 @@ export interface EmailSendParams {
 
 // --- OTP ---
 
+export type OtpAttempts = 3 | 5 | "unlimited"
+
 export interface OtpSendParams {
 	to: string
 	language?: string
 	name?: string | null
+	attempts?: OtpAttempts
 	[key: string]: unknown
 }
 
@@ -414,6 +417,11 @@ export interface OtpVerifyParams {
 	otp_id: string
 	otp: string
 	[key: string]: unknown
+}
+
+export interface OtpVerifyResponse {
+	verified: boolean
+	attempts_remaining?: number
 }
 
 export interface OtpResendParams {
