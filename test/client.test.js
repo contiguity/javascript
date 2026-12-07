@@ -70,7 +70,7 @@ describe("client", function client_suite() {
 			[() => c.text.send({ to: "+1", message: "hi" }), "POST", "https://api.contiguity.com/send/text"],
 			[() => c.imessage.send({ to: "+1", message: "hi" }), "POST", "https://api.contiguity.com/send/imessage"],
 			[() => c.email.send({ to: "a@b.com", from: "x", subject: "s", text: "t" }), "POST", "https://api.contiguity.com/send/email"],
-			[() => c.otp.send({ to: "+1", attempts: 5 }), "POST", "https://api.contiguity.com/otp/new"],
+			[() => c.otp.send({ to: "+1", attempts: 5 }), "POST", "https://api.contiguity.com/otp/send"],
 			[() => c.otp.verify({ otp_id: "otp_1", otp: "123456" }), "POST", "https://api.contiguity.com/otp/verify"],
 			[() => c.otp.reverse.verify("r_otp_1"), "GET", "https://api.contiguity.com/otp/reverse/verify/r_otp_1"],
 			[() => c.conversations.cancel("text_1"), "POST", "https://api.contiguity.com/conversations/cancel/text_1"],

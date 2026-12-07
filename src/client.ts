@@ -187,7 +187,7 @@ export class Contiguity {
 		}
 
 		function send_OTP(params: OtpSendParams) {
-			return request<{ otp_id: string }>(req_config, "/otp/new", { method: "POST", body: params })
+			return request<{ otp_id: string }>(req_config, "/otp/send", { method: "POST", body: params })
 		}
 
 		function get_number(number: string) {
