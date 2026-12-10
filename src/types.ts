@@ -512,8 +512,7 @@ export interface EntitlementSummary {
 
 // --- Leases / Numbers ---
 
-export type NumberStatus = "available" | "g-available" | "leased" | "unavailable"
-export type LeaseStatus = "active" | "paused" | "expired" | "terminated"
+export type NumberStatus = "available" | "leased"
 
 export interface AvailableLeaseNumber {
 	id: string
@@ -569,7 +568,6 @@ export interface LeaseBilling {
 
 export interface LeasedNumber extends AvailableLeaseNumber {
 	lease_id: string
-	lease_status: LeaseStatus
 	billing?: LeaseBilling
 }
 
@@ -595,9 +593,7 @@ export interface AvailableOptions {
 	filter?: AvailableFilters
 }
 
-export interface LeaseFilters extends NumberFilters {
-	status?: LeaseStatus
-}
+export type LeaseFilters = NumberFilters
 
 export interface LeasedOptions {
 	filter?: LeaseFilters

@@ -38,7 +38,6 @@ import type {
 	LeaseConfigureResponse,
 	LeaseCreateOptions,
 	LeaseCreateResponse,
-	LeaseFilters,
 	LeasedNumber,
 	LeasedOptions,
 	LeasedResponse,
@@ -101,10 +100,6 @@ function matches_number(num: AvailableLeaseNumber, filters: NumberFilters): bool
 
 function matches_available(num: AvailableLeaseNumber, filters: AvailableFilters): boolean {
 	return (!filters.status || num.status === filters.status) && matches_number(num, filters)
-}
-
-function matches_lease(num: LeasedNumber, filters: LeaseFilters): boolean {
-	return (!filters.status || num.lease_status === filters.status) && matches_number(num, filters)
 }
 
 function intelligence_query(params: IntelligenceLookupParams): string {
@@ -337,7 +332,7 @@ export class Contiguity {
 			async leased(options: LeasedOptions = {}) {
 				const res = await request<LeasedResponse>(req_config, "/numbers/leased")
 				const filters = options.filter ?? {}
-				const numbers = res.numbers.filter((num) => matches_lease(num, filters))
+				const numbers = res.numbers.filter((num) => matches_number(num, filters))
 				return { ...res, leased: numbers.length, numbers }
 			},
 			terminate(number: string) {

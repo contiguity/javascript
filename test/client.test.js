@@ -101,16 +101,14 @@ describe("client", function client_suite() {
 					? {
 							status: "leased",
 							lease_id: "lease_active",
-							lease_status: "active",
 							billing: { method: "monthly", period: { start: "2026-12-07T07:00:00.000Z", end: null } },
 						}
 					: {}),
 			}
 			return ok({
-				[leased ? "leased" : "available"]: 4,
+				[leased ? "leased" : "available"]: 3,
 				numbers: [
 					base,
-					{ ...base, id: "+13059478668", ...(leased ? { lease_status: "paused" } : { status: "g-available" }) },
 					{ ...base, id: "+13059478669", capabilities: { intl_sms: false, channels: ["sms"] } },
 					{ ...base, id: "+13059478670", location: { country: "US", region: "FL", city: "Orlando" } },
 				],
@@ -118,19 +116,18 @@ describe("client", function client_suite() {
 		})
 
 		const filter = {
-			status: "available",
 			capabilities: ["sms", "imessage"],
 			location: { country: "US", region: "FL", city: "Miami" },
 		}
-		const available = await new Contiguity("contiguity_sk_test").lease.available({ filter })
+		const available = await new Contiguity("contiguity_sk_test").lease.available({
+			filter: { ...filter, status: "available" },
+		})
 		expect(available.available).toBe(1)
 		expect(available.numbers[0].id).toBe("+13059478667")
 
-		const leased = await new Contiguity("contiguity_sk_test").lease.leased({
-			filter: { ...filter, status: "active" },
-		})
+		const leased = await new Contiguity("contiguity_sk_test").lease.leased({ filter })
 		expect(leased.leased).toBe(1)
-		expect(leased.numbers[0].lease_status).toBe("active")
+		expect(leased.numbers[0].lease_id).toBe("lease_active")
 	})
 
 	test("email unwraps deprecated body and normalizes headers", async function email_transform() {
